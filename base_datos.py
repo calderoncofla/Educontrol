@@ -77,6 +77,59 @@ def crear_base_datos():
 
         CREATE INDEX IF NOT EXISTS idx_asistencia_fecha_seccion
         ON asistencia(fecha, seccion_id);
+                -- FRAN: REGISTRO DIARIO DE CLASES.
+        -- Guarda la informacion general de cada clase.
+
+        CREATE TABLE IF NOT EXISTS registro_diario (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            seccion_id INTEGER NOT NULL
+                REFERENCES secciones(id),
+
+            fecha TEXT NOT NULL,
+
+            material_entregado TEXT NOT NULL DEFAULT '',
+
+            contenido_desarrollado TEXT NOT NULL DEFAULT '',
+
+            situaciones_especificas TEXT NOT NULL DEFAULT '',
+
+            UNIQUE(seccion_id, fecha)
+        );
+
+
+        -- FRAN: INCIDENCIAS INDIVIDUALES.
+        -- Registra situaciones de cada estudiante.
+
+        CREATE TABLE IF NOT EXISTS incidencias_diarias (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            registro_id INTEGER NOT NULL
+                REFERENCES registro_diario(id)
+                ON DELETE CASCADE,
+
+            estudiante_id INTEGER NOT NULL
+                REFERENCES estudiantes(id)
+                ON DELETE CASCADE,
+
+            sin_cuaderno INTEGER NOT NULL DEFAULT 0
+                CHECK(sin_cuaderno IN (0,1)),
+
+            sin_tarea INTEGER NOT NULL DEFAULT 0
+                CHECK(sin_tarea IN (0,1)),
+
+            observaciones TEXT NOT NULL DEFAULT '',
+
+            UNIQUE(registro_id, estudiante_id)
+        );
+
+
+        -- FRAN: Facilitar las consultas por fecha.
+
+        CREATE INDEX IF NOT EXISTS idx_registro_diario
+        ON registro_diario(fecha, seccion_id);
+
+        -- FRAN: FIN DE LAS NUEVAS TABLAS.
         ''')
         for nombre in ['1-1', '1-2', '2-1', '2-2', '3-1']:
             db.execute('INSERT OR IGNORE INTO secciones(nombre) VALUES (?)', (nombre,))
