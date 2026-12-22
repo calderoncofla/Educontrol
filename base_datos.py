@@ -131,6 +131,36 @@ def crear_base_datos():
 
         -- FRAN: FIN DE LAS NUEVAS TABLAS.
         ''')
+                # ==========================================
+        # FRAN: ACTUALIZACION DE ESTUDIANTES
+        # Identificacion y fotografia individual.
+        # Conserva todos los registros existentes.
+        # ==========================================
+
+        columnas = {
+            columna['name']
+            for columna in db.execute(
+                'PRAGMA table_info(estudiantes)'
+            ).fetchall()
+        }
+
+        # FRAN: Agregar identificacion del estudiante.
+        if 'identificacion' not in columnas:
+            db.execute("""
+                ALTER TABLE estudiantes
+                ADD COLUMN identificacion TEXT
+                NOT NULL DEFAULT ''
+            """)
+
+        # FRAN: Agregar referencia de la fotografia.
+        if 'fotografia' not in columnas:
+            db.execute("""
+                ALTER TABLE estudiantes
+                ADD COLUMN fotografia TEXT
+                NOT NULL DEFAULT ''
+            """)
+
+        # FRAN: FIN DE LA ACTUALIZACION.
         for nombre in ['1-1', '1-2', '2-1', '2-2', '3-1']:
             db.execute('INSERT OR IGNORE INTO secciones(nombre) VALUES (?)', (nombre,))
         db.commit()

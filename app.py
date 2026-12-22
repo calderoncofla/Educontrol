@@ -1,5 +1,9 @@
 import re
 import sqlite3
+# FRAN: Herramientas para guardar fotografias.
+from pathlib import Path
+from uuid import uuid4
+from flask import jsonify, send_from_directory
 from datetime import date
 from flask import Flask, render_template_string, request, redirect, url_for, flash, abort
 from base_datos import conectar, crear_base_datos
@@ -7,6 +11,15 @@ from base_datos import conectar, crear_base_datos
 app = Flask(__name__)
 app.secret_key = 'educontrol-local-cambiar-antes-de-publicar'
 crear_base_datos()
+
+# FRAN: Configuracion de fotografias de estudiantes.
+
+from PIL import Image, ImageOps
+
+RUTA_FOTOS = Path(__file__).resolve().parent / 'fotos_estudiantes'
+
+RUTA_FOTOS.mkdir(parents=True, exist_ok=True)
+
 
 
 # FRAN: Diseño moderno de EduControl Docente.
@@ -637,6 +650,225 @@ tr:hover td {
 }
 
 /* FRAN: FIN DEL NUEVO DISEÑO */
+/* ==========================================
+   FRAN: ESTILO PROFESIONAL TIPO EXCEL
+   EDUCONTROL DOCENTE
+   ========================================== */
+
+:root {
+    --azul-marino: #193b32;
+    --azul-principal: #217346;
+    --azul-claro: #e8f3ec;
+    --fondo: #f3f6f4;
+    --texto: #26352e;
+    --borde: #d5dfd9;
+    --verde: #217346;
+}
+
+/* FRAN: Apariencia general. */
+
+body {
+    background: var(--fondo);
+    font-size: 14px;
+}
+
+header {
+    background: white;
+    padding: 15px 24px;
+    box-shadow: none;
+    border-bottom: 1px solid #d5dfd9;
+}
+
+header h1 {
+    font-size: 23px;
+    font-weight: 700;
+}
+
+/* FRAN: Menú lateral profesional. */
+
+nav {
+    background: #193b32;
+    padding: 18px 12px;
+    gap: 4px;
+    box-shadow: none;
+}
+
+nav::before {
+    font-size: 20px;
+    letter-spacing: 1px;
+    padding: 12px 10px 22px;
+}
+
+nav a {
+    color: #d8e8df;
+    padding: 11px 13px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+nav a:hover {
+    background: #2d5948;
+    color: white;
+}
+
+nav a.activo {
+    background: #32694f;
+    color: white;
+}
+
+/* FRAN: Aprovechar el espacio disponible. */
+
+main {
+    max-width: none;
+    margin: 18px auto;
+    padding: 0 22px;
+}
+
+h2 {
+    font-size: 24px;
+    margin: 12px 0 18px;
+}
+
+h3 {
+    font-size: 17px;
+    margin: 0 0 14px;
+}
+
+/* FRAN: Tarjetas compactas. */
+
+.card {
+    background: white;
+    border: 1px solid #d5dfd9;
+    border-radius: 6px;
+    padding: 18px;
+    margin: 12px 0;
+    box-shadow: none;
+}
+
+.grid {
+    gap: 12px;
+}
+
+/* FRAN: Formularios más pequeños. */
+
+label {
+    margin: 9px 0 5px;
+    font-size: 13px;
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+select,
+textarea {
+    border: 1px solid #c4d2c9;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #217346;
+    box-shadow: 0 0 0 2px rgba(33,115,70,.12);
+}
+
+/* FRAN: Botones de trabajo. */
+
+button, .btn {
+    border-radius: 5px;
+    padding: 9px 15px;
+    font-size: 13px;
+}
+
+button:hover, .btn:hover {
+    background: #195b37;
+    transform: none;
+}
+
+button.danger:hover,
+button.btn-eliminar:hover {
+    background: #b91c1c;
+}
+
+/* FRAN: Tablas estilo hoja de cálculo. */
+
+main table {
+    border-collapse: collapse;
+    width: 100%;
+    background: white;
+}
+
+main table th {
+    background: #217346;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px;
+    border: 1px solid #397d55;
+}
+
+main table td {
+    padding: 7px 10px;
+    font-size: 13px;
+    border: 1px solid #d5dfd9;
+}
+
+main table tr:nth-child(even) td {
+    background: #f4f8f5;
+}
+
+main table tr:hover td {
+    background: #e4f1e8;
+}
+
+/* FRAN: Calificaciones compactas. */
+
+main .tabla-notas td {
+    padding: 6px 8px;
+}
+
+main .tabla-notas input[type="number"] {
+    width: 80px;
+    padding: 5px;
+    text-align: center;
+    border-radius: 3px;
+}
+
+main .tabla-notas th a {
+    color: white;
+}
+
+.score {
+    font-size: 30px;
+    color: #217346;
+}
+
+.resumen-actividad {
+    background: #e8f3ec;
+    border-radius: 5px;
+}
+
+/* FRAN: Adaptación a pantallas pequeñas. */
+
+@media (max-width: 850px) {
+    main {
+        padding: 0 10px;
+    }
+
+    header {
+        padding: 12px 15px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    nav a {
+        padding: 8px 10px;
+    }
+}
+
+/* FRAN: FIN DEL ESTILO TIPO EXCEL */
 </style>
 '''
 
@@ -652,6 +884,7 @@ SHELL = '''
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EduControl Docente</title>
 ''' + STYLE + '''
+<link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
 </head>
 <body>
 
@@ -703,18 +936,700 @@ def periodo_actual():
     anio = date.today().year
     return anio
 
+# ==========================================================
+# FRAN: NUEVO PANEL PRINCIPAL DE EDUCONTROL DOCENTE
+# Control academico individual y seleccion de estudiantes.
+# ==========================================================
+
 @app.get('/')
 def inicio():
-    with conectar() as db:
-        secciones=db.execute('SELECT COUNT(*) FROM secciones').fetchone()[0]
-        estudiantes=db.execute('SELECT COUNT(*) FROM estudiantes').fetchone()[0]
-        actividades=db.execute('SELECT COUNT(*) FROM actividades').fetchone()[0]
-    return pagina('''<h2>Panel principal</h2><div class="grid">
-    <div class="card"><div class="score">{{s}}</div>Secciones</div>
-    <div class="card"><div class="score">{{e}}</div>Estudiantes</div>
-    <div class="card"><div class="score">{{a}}</div>Actividades registradas</div></div>
-    <div class="card"><h3>Bienvenida al sistema académico</h3><p>Selecciona una opción del menú para comenzar. Los datos se guardan en esta computadora.</p>
-    <a class="btn" href="/secciones">Administrar secciones</a><a class="btn" href="/actividades">Registrar actividades</a></div>''',s=secciones,e=estudiantes,a=actividades)
+
+    # FRAN: Consultar los estudiantes existentes.
+    lista = filas("""
+        SELECT e.*, s.nombre AS seccion
+        FROM estudiantes e
+        JOIN secciones s ON s.id = e.seccion_id
+        ORDER BY s.nombre, e.nombre
+    """)
+
+    secciones = secciones_lista()
+
+    total_actividades = filas(
+        'SELECT COUNT(*) AS total FROM actividades'
+    )[0]['total']
+
+    return pagina('''
+
+    <style>
+
+        .edu-titulo {
+            background: #193b32;
+            color: #ffdb45;
+            text-align: center;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .edu-titulo h2 {
+            color: #ffdb45;
+            margin: 0 0 6px;
+        }
+
+        .edu-panel {
+            display: grid;
+            grid-template-columns:
+                minmax(200px, 0.85fr)
+                minmax(340px, 1.8fr)
+                minmax(150px, 0.65fr);
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .edu-tarjeta {
+            background: white;
+            border: 1px solid #d5dfd9;
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .edu-tarjeta input,
+        .edu-tarjeta select {
+            width: 100%;
+            max-width: none;
+        }
+        /* FRAN: Filtros compactos en una sola fila. */
+        .edu-filtros {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+            gap: 6px;
+            align-items: end;
+            margin-bottom: 8px;
+        }
+        .edu-filtros > div { min-width: 0; }
+        .edu-filtros label {
+            margin: 0 0 5px;
+            font-size: 11px;
+        }
+        .edu-tarjeta .edu-filtros input,
+        .edu-tarjeta .edu-filtros select {
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+            height: 36px;
+            padding: 5px;
+            font-size: 12px;
+        }
+        .edu-filtros .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            margin: 0;
+            padding: 6px 8px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        @media (max-width: 480px) {
+            .edu-filtros { grid-template-columns: 1fr; }
+        }
+        .edu-lista {
+            max-height: 580px;
+            overflow: auto;
+            margin-top: 8px;
+        }
+
+        .fila-estudiante {
+            cursor: pointer;
+        }
+
+        .fila-estudiante.seleccionado td {
+            background: #c9e5d3 !important;
+            font-weight: bold;
+        }
+
+        .edu-foto {
+            width: 100%;
+            max-width: 210px;
+            height: 220px;
+            background: #e4ede7;
+            border: 2px solid #c4d2c9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            font-size: 75px;
+        }
+
+        .edu-botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .edu-botones button,
+        .edu-botones a {
+            flex: 1;
+            text-align: center;
+            min-width: 110px;
+        }
+
+        .edu-pie {
+            background: #193b32;
+            color: #ffdb45;
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        @media(max-width: 1000px) {
+            .edu-panel {
+                grid-template-columns:
+                    repeat(auto-fit, minmax(230px, 1fr));
+            }
+        }
+
+    </style>
+
+    <div class="edu-titulo">
+        <h2>EDUCONTROL DOCENTE</h2>
+        <div style="color:white">
+            Sistema integral de gestion academica
+        </div>
+    </div>
+
+    <!-- FRAN: Botones principales en la parte superior. -->
+    
+<div class="edu-botones">
+
+    <a class="btn"
+       href="{{ url_for('estudiantes') }}"
+       style="background:#217346">
+        ➕ Agregar
+    </a>
+
+    <button type="button"
+            onclick="modificarEstudiante()"
+            style="background:#7355b5">
+        ✏️ Modificar
+    </button>
+
+    <button type="button"
+            style="background:#198754"
+            disabled>
+        💾 Guardar
+    </button>
+
+    <a class="btn"
+       href="{{ url_for('asistencia') }}"
+       style="background:#28658a">
+        📋 Asistencia
+    </a>
+
+    <button type="button"
+            onclick="limpiarCampos()"
+            style="background:#687985">
+        🧹 Limpiar
+    </button>
+
+    <button type="button"
+            style="background:#b83240"
+            disabled>
+        🗑️ Eliminar
+    </button>
+
+</div>
+
+    <div class="edu-panel">
+
+        <!-- FRAN: CONTROL ACADEMICO INDIVIDUAL -->
+
+        <div class="edu-tarjeta">
+
+            <h3>📋 Control academico</h3>
+
+            <input type="hidden" id="estudiante_id">
+
+            <label>Nombre del estudiante</label>
+            <input id="nombre_estudiante"
+                   placeholder="Seleccionar estudiante"
+                   readonly>
+
+            <label>Identificacion</label>
+            <input id="identificacion" readonly>
+
+            <label>Seccion</label>
+            <input id="seccion_estudiante" readonly>
+
+            <label>Fecha de clase</label>
+            <input type="date"
+                   id="fecha_clase"
+                   value="{{ hoy }}">
+
+            <label>Asistencia</label>
+            <select id="estado_asistencia">
+                <option value="">Seleccionar</option>
+                <option value="Presente">
+                    Presente
+                </option>
+                <option value="Tardia">
+                    Llego tarde
+                </option>
+                <option value="Ausente">
+                    Ausente sin permiso
+                </option>
+                <option value="Justificada">
+                    Ausente con permiso
+                </option>
+            </select>
+
+            <label>Trabajo cotidiano</label>
+            <select id="trabajo_cotidiano">
+                <option value="">Seleccionar</option>
+                <option>Completo</option>
+                <option>Incompleto</option>
+                <option>No trabajo</option>
+                <option>No evaluado</option>
+            </select>
+
+            <label>Tareas</label>
+            <input type="number"
+                   id="nota_tarea"
+                   min="0" max="100"
+                   placeholder="Nota obtenida">
+
+            <label>Examenes</label>
+            <input type="number"
+                   id="nota_examen"
+                   min="0" max="100"
+                   placeholder="Nota obtenida">
+
+        </div>
+
+        <!-- FRAN: BUSQUEDA Y LISTA DE ESTUDIANTES -->
+
+        <div class="edu-tarjeta">
+
+            <h3>👥 Lista de estudiantes</h3>
+        <!-- FRAN: Filtros horizontales de estudiantes. -->
+
+<div class="edu-filtros">
+
+    <div>
+        <label>Buscar sección</label>
+
+        <select id="buscar_seccion"
+                onchange="filtrarEstudiantes()">
+
+            <option value="">Seleccionar</option>
+
+            {% for s in secciones %}
+            <option value="{{ s.nombre }}">
+                Sección {{ s.nombre }}
+            </option>
+            {% endfor %}
+
+        </select>
+    </div>
+
+    <div>
+        <label>Buscar estudiante</label>
+
+        <input id="buscar_nombre"
+               placeholder="Nombre..."
+               oninput="filtrarEstudiantes()">
+    </div>
+
+    <div>
+        <a class="btn"
+           href="{{ url_for('secciones') }}">
+            ➕ Agregar sección
+        </a>
+    </div>
+
+</div>  
+
+            <div class="edu-lista">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <!-- FRAN: Encabezados de la lista de estudiantes -->
+
+<th>Nombre del estudiante</th>
+<th>N.º de identificación</th>
+<th>Sección</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for e in lista %}
+
+                        <tr class="fila-estudiante"
+                            data-id="{{ e.id }}"
+                            data-nombre="{{ e.nombre }}"
+                            data-identificacion="{{ e.identificacion or '' }}"
+                            data-seccion="{{ e.seccion }}"
+                            onclick="seleccionarEstudiante(this)">
+
+                            <!-- FRAN: Datos individuales del estudiante -->
+
+                        <td>{{ e.nombre }}</td>
+                        <td>{{ e.identificacion or 'Sin registrar' }}</td>
+                        <td>{{ e.seccion }}</td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p id="total_visible">
+                {{ lista|length }} estudiantes
+            </p>
+
+        </div>
+
+        <!-- FRAN: FOTOGRAFIA Y RESUMEN INDIVIDUAL -->
+
+        <div class="edu-tarjeta"
+             style="text-align:center">
+
+            <h3>Fotografia</h3>
+
+            
+<!-- FRAN: Visualizacion de fotografia del estudiante -->
+
+<div class="edu-foto"
+     style="position:relative; overflow:hidden;">
+
+    <span id="foto_predeterminada">👤</span>
+
+    <img id="foto_estudiante"
+         alt="Fotografia del estudiante"
+         style="display:none;
+                width:100%;
+                height:100%;
+                object-fit:cover;">
+
+</div>
+
+
+            <strong id="nombre_foto">
+                Seleccionar estudiante
+            </strong>
+
+            <br><br>
+
+           
+<!-- FRAN: Seleccionar fotografia desde la computadora -->
+
+<input type="file"
+       id="archivo_foto"
+       accept="image/jpeg,image/png"
+       style="display:none"
+       onchange="subirFotografia(this)">
+
+<button type="button"
+        id="btn_subir_foto"
+        style="background:#28658a"
+        onclick="document.getElementById('archivo_foto').click()"
+        disabled>
+
+    📷 Subir fotografia
+
+</button>
+
+
+            <hr style="margin:25px 0">
+
+            <h3>Nota acumulada</h3>
+
+            <div class="score">--%</div>
+
+            <p class="small">
+                Resumen del periodo academico
+            </p>
+
+        </div>
+
+    </div>
+
+    
+
+    <div class="edu-pie">
+
+        {{ lista|length }} estudiantes
+        &nbsp; | &nbsp;
+        {{ secciones|length }} secciones
+        &nbsp; | &nbsp;
+        {{ total_actividades }} actividades
+
+    </div>
+
+    <script>
+
+        // FRAN: Seleccionar estudiante desde la tabla.
+
+        function seleccionarEstudiante(fila) {
+
+            limpiarCampos();
+
+            document.querySelectorAll('.fila-estudiante')
+                .forEach(f => f.classList.remove('seleccionado'));
+
+            fila.classList.add('seleccionado');
+
+            document.getElementById('estudiante_id').value =
+                fila.dataset.id;
+
+            document.getElementById('nombre_estudiante').value =
+                fila.dataset.nombre;
+
+            document.getElementById('identificacion').value =
+                fila.dataset.identificacion;
+
+            document.getElementById('seccion_estudiante').value =
+                fila.dataset.seccion;
+
+            document.getElementById('nombre_foto').textContent =
+                fila.dataset.nombre;
+                // FRAN: Habilitar la carga de fotografia.
+
+            document.getElementById('btn_subir_foto').disabled = false;
+            // FRAN: Mostrar la fotografia del estudiante seleccionado.
+
+mostrarFotografia(fila.dataset.id);
+        }
+
+
+        
+
+
+// FRAN: BUSQUEDA POR NOMBRE Y SECCION.
+
+// =====================================================
+// FRAN: MOSTRAR FOTOGRAFIA DEL ESTUDIANTE
+// =====================================================
+
+function mostrarFotografia(id) {
+
+    const foto = document.getElementById('foto_estudiante');
+    const icono = document.getElementById('foto_predeterminada');
+
+    foto.style.display = 'none';
+    icono.style.display = '';
+
+    foto.onload = function () {
+
+        foto.style.display = 'block';
+        icono.style.display = 'none';
+
+    };
+
+    foto.onerror = function () {
+
+        foto.style.display = 'none';
+        icono.style.display = '';
+
+    };
+
+    foto.src = '/fotografia/' + id + '?v=' + Date.now();
+}
+
+
+// =====================================================
+// FRAN: SUBIR Y GUARDAR FOTOGRAFIA
+// =====================================================
+
+async function subirFotografia(input) {
+
+    const id = document.getElementById('estudiante_id').value;
+
+    const archivo = input.files[0];
+
+    if (!id || !archivo) {
+        input.value = '';
+        return;
+    }
+
+    const datos = new FormData();
+
+    datos.append('fotografia', archivo);
+
+    try {
+
+        const respuesta = await fetch(
+            '/subir_fotografia/' + id,
+            {
+                method: 'POST',
+                body: datos
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+
+            alert(resultado.error || 'Error al guardar');
+            return;
+
+        }
+
+        // FRAN: Verificar que siga seleccionado el mismo alumno.
+
+        if (document.getElementById('estudiante_id').value === id) {
+
+            mostrarFotografia(id);
+
+        }
+
+        alert('Fotografia guardada correctamente');
+
+    } catch (error) {
+
+        alert('No se pudo guardar la fotografia');
+
+    } finally {
+
+        input.value = '';
+
+    }
+
+}
+
+function filtrarEstudiantes() {
+
+    const seccion =
+        document.getElementById('buscar_seccion').value;
+
+    const nombre =
+        document.getElementById('buscar_nombre')
+        .value.toLowerCase().trim();
+
+    let cantidad = 0;
+
+    document.querySelectorAll('.fila-estudiante')
+        .forEach(fila => {
+
+            // FRAN: Mostrar únicamente los estudiantes
+// de la sección seleccionada.
+
+const coincideSeccion =
+    seccion !== '' &&
+    fila.dataset.seccion === seccion;
+
+            const coincideNombre =
+                fila.dataset.nombre.toLowerCase()
+                .includes(nombre);
+
+            const visible =
+                coincideSeccion && coincideNombre;
+
+            fila.style.display = visible ? '' : 'none';
+
+            if (visible) cantidad++;
+
+        });
+
+    document.getElementById('total_visible').textContent =
+        cantidad + ' estudiantes';
+
+    limpiarCampos();
+}
+
+
+
+// FRAN: Aplicar los filtros al iniciar.
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    filtrarEstudiantes();
+
+});
+
+// FRAN: Limpiar la seleccion actual.
+
+        function limpiarCampos() {
+
+// FRAN: Limpiar el panel de fotografia.
+
+const foto = document.getElementById('foto_estudiante');
+
+foto.onload = null;
+foto.onerror = null;
+
+foto.removeAttribute('src');
+foto.style.display = 'none';
+
+document.getElementById('foto_predeterminada').style.display = '';
+
+document.getElementById('btn_subir_foto').disabled = true;
+
+document.getElementById('archivo_foto').value = '';
+
+
+            const campos = [
+                'estudiante_id',
+                'nombre_estudiante',
+                'identificacion',
+                'seccion_estudiante',
+                'estado_asistencia',
+                'trabajo_cotidiano',
+                'nota_tarea',
+                'nota_examen'
+            ];
+
+            campos.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            document.getElementById('nombre_foto').textContent =
+                'Seleccionar estudiante';
+
+            document.querySelectorAll('.fila-estudiante')
+                .forEach(f => f.classList.remove('seleccionado'));
+        }
+
+
+        // FRAN: Reutilizar la funcion existente de edicion.
+
+        function modificarEstudiante() {
+
+            const id =
+                document.getElementById('estudiante_id').value;
+
+            if (!id) {
+                alert('Primero selecciona un estudiante.');
+                return;
+            }
+
+            window.location.href = '/editar_estudiante/' + id;
+        }
+
+    </script>
+
+    ''',
+    lista=lista,
+    secciones=secciones,
+    hoy=date.today().isoformat(),
+    total_actividades=total_actividades
+    )
+
+
+# FRAN: FIN DEL NUEVO PANEL PRINCIPAL.
+
+
+# FRAN: FIN DEL NUEVO PANEL PRINCIPAL.
 
 @app.route('/secciones',methods=['GET','POST'])
 def secciones():
@@ -740,15 +1655,20 @@ def secciones():
 def estudiantes():
     if request.method=='POST':
         nombre=request.form.get('nombre','').strip()
+        identificacion=request.form.get('identificacion','').strip()
         try: sid=int(request.form.get('seccion_id','0'))
         except ValueError: sid=0
         if not nombre or len(nombre)>150 or not filas('SELECT id FROM secciones WHERE id=?',(sid,)):
             flash('Revisa el nombre (máximo 150 caracteres) y la sección.')
+        elif len(identificacion)>30:
+            flash('Identificación inválida.')
+        elif identificacion and filas('SELECT id FROM estudiantes WHERE identificacion=?',(identificacion,)):
+            flash('La identificación ya está registrada.')
         elif filas('SELECT id FROM estudiantes WHERE seccion_id=? AND nombre=? COLLATE NOCASE',(sid,nombre)):
             flash('Ese estudiante ya existe en la sección.')
         else:
             with conectar() as db:
-                db.execute('INSERT INTO estudiantes(nombre,seccion_id) VALUES (?,?)',(nombre,sid))
+                db.execute('INSERT INTO estudiantes(nombre,seccion_id,identificacion) VALUES (?,?,?)',(nombre,sid,identificacion))
             flash('Estudiante registrado.')
         return redirect(url_for('estudiantes',seccion=sid))
     try: sid=int(request.args.get('seccion','0'))
@@ -757,33 +1677,327 @@ def estudiantes():
     return pagina('''<h2>Estudiantes</h2><div class="card"><form method="get"><label>Consultar sección</label>
     <select name="seccion" required><option value="">Seleccionar</option>{% for s in secciones %}<option value="{{s.id}}" {% if s.id==sid %}selected{% endif %}>{{s.nombre}}</option>{% endfor %}</select><button>Ver estudiantes</button></form></div>
     <div class="card"><h3>Registrar estudiante</h3><form method="post"><label>Nombre completo</label><input name="nombre" maxlength="150" required>
-    <label>Sección</label><select name="seccion_id" required>{% for s in secciones %}<option value="{{s.id}}" {% if s.id==sid %}selected{% endif %}>{{s.nombre}}</option>{% endfor %}</select><button>Guardar estudiante</button></form></div>
-    {% if sid %}<div class="card scroll"><h3>Estudiantes registrados: {{lista|length}}</h3><table><tr><th>N.º</th><th>Nombre</th><th>Acciones</th></tr>
-    {% for e in lista %}<tr><td>{{loop.index}}</td><td>{{e.nombre}}</td><td><a class="btn" href="{{url_for('editar_estudiante',id_estudiante=e.id)}}">Editar</a>
+    <label>Número de identificación</label><input name="identificacion" maxlength="30"><label>Sección</label><select name="seccion_id" required>{% for s in secciones %}<option value="{{s.id}}" {% if s.id==sid %}selected{% endif %}>{{s.nombre}}</option>{% endfor %}</select><button>Guardar estudiante</button></form></div>
+    {% if sid %}<div class="card scroll"><h3>Estudiantes registrados: {{lista|length}}</h3><table><tr><th>N.º</th><th>Nombre</th><th>Identificación</th><th>Acciones</th></tr>
+    {% for e in lista %}<tr><td>{{loop.index}}</td><td>{{e.nombre}}</td><td>{{e.identificacion}}</td><td><a class="btn" href="{{url_for('editar_estudiante',id_estudiante=e.id)}}">Editar</a>
     <form style="display:inline" method="post" action="{{url_for('eliminar_estudiante',id_estudiante=e.id)}}" onsubmit="return confirm('¿Eliminar definitivamente a este estudiante y sus calificaciones?')"><button class="danger">Eliminar</button></form></td></tr>{% endfor %}</table></div>{% endif %}''',secciones=secciones_lista(),sid=sid,lista=lista)
 
 @app.route('/registrar_estudiante',methods=['GET','POST'])
 def registrar_estudiante():
     return estudiantes()
 
-@app.route('/editar_estudiante/<int:id_estudiante>',methods=['GET','POST'])
+
+# ==========================================================
+# FRAN: MODIFICACION DE DATOS DEL ESTUDIANTE
+# Permite actualizar nombre e identificacion.
+# Conserva las asistencias y calificaciones existentes.
+# ==========================================================
+
+# ==========================================================
+# FRAN: GUARDAR FOTOGRAFIAS DE ESTUDIANTES
+# ==========================================================
+
+@app.route('/subir_fotografia/<int:id_estudiante>',
+           methods=['POST'])
+def subir_fotografia(id_estudiante):
+
+    with conectar() as db:
+        estudiante = db.execute(
+            'SELECT id, fotografia FROM estudiantes WHERE id=?',
+            (id_estudiante,)
+        ).fetchone()
+
+    if not estudiante:
+        return jsonify(error='Estudiante no encontrado'), 404
+
+    archivo = request.files.get('fotografia')
+
+    if not archivo or not archivo.filename:
+        return jsonify(error='Seleccione una fotografia'), 400
+
+    # FRAN: Limitar el tamaño a 10 MB.
+
+    archivo.stream.seek(0, 2)
+    tamano = archivo.stream.tell()
+    archivo.stream.seek(0)
+
+    if tamano > 10 * 1024 * 1024:
+        return jsonify(error='La imagen supera los 10 MB'), 400
+
+    nombre_archivo = (
+        f'estudiante_{id_estudiante}_{uuid4().hex}.jpg'
+    )
+
+    destino = RUTA_FOTOS / nombre_archivo
+
+    try:
+
+        with Image.open(archivo.stream) as imagen:
+
+            if imagen.format not in ('JPEG', 'PNG'):
+                return jsonify(
+                    error='Utilice una imagen JPG o PNG'
+                ), 400
+
+            if imagen.width * imagen.height > 25000000:
+                return jsonify(
+                    error='La imagen es demasiado grande'
+                ), 400
+
+            imagen = ImageOps.exif_transpose(imagen)
+            imagen.thumbnail((800, 800))
+            imagen = imagen.convert('RGB')
+
+            imagen.save(
+                destino,
+                format='JPEG',
+                quality=90
+            )
+
+    except Exception:
+
+        destino.unlink(missing_ok=True)
+
+        return jsonify(
+            error='No se pudo procesar la imagen'
+        ), 400
+
+    # FRAN: Vincular la fotografia con el estudiante.
+
+    try:
+
+        with conectar() as db:
+
+            resultado = db.execute(
+                '''UPDATE estudiantes
+                   SET fotografia=?
+                   WHERE id=?''',
+                (nombre_archivo, id_estudiante)
+            )
+
+            if resultado.rowcount != 1:
+                raise ValueError('Estudiante no encontrado')
+
+    except Exception:
+
+        destino.unlink(missing_ok=True)
+
+        return jsonify(
+            error='No se pudo guardar la fotografia'
+        ), 500
+
+    # FRAN: Eliminar la fotografia anterior si corresponde.
+
+    anterior = estudiante['fotografia']
+
+    if anterior and anterior.startswith(
+        f'estudiante_{id_estudiante}_'
+    ) and Path(anterior).name == anterior:
+
+        try:
+            (RUTA_FOTOS / anterior).unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    return jsonify(
+        mensaje='Fotografia guardada correctamente',
+        fotografia=url_for(
+            'ver_fotografia',
+            id_estudiante=id_estudiante
+        )
+    )
+
+
+# ==========================================================
+# FRAN: RECUPERAR FOTOGRAFIA DEL ESTUDIANTE
+# ==========================================================
+
+@app.route('/fotografia/<int:id_estudiante>')
+def ver_fotografia(id_estudiante):
+
+    with conectar() as db:
+
+        estudiante = db.execute(
+            'SELECT fotografia FROM estudiantes WHERE id=?',
+            (id_estudiante,)
+        ).fetchone()
+
+    if not estudiante or not estudiante['fotografia']:
+        abort(404)
+
+    return send_from_directory(
+        RUTA_FOTOS,
+        estudiante['fotografia'],
+        max_age=0
+    )
+
+
+# FRAN: FIN DEL MODULO DE FOTOGRAFIAS.
+
+@app.route('/editar_estudiante/<int:id_estudiante>',
+           methods=['GET', 'POST'])
 def editar_estudiante(id_estudiante):
-    estudiante=filas('SELECT * FROM estudiantes WHERE id=?',(id_estudiante,))
-    if not estudiante: abort(404)
-    e=estudiante[0]
-    if request.method=='POST':
-        nombre=request.form.get('nombre','').strip()
-        if not nombre or len(nombre)>150:
+
+    estudiante = filas(
+        'SELECT * FROM estudiantes WHERE id=?',
+        (id_estudiante,)
+    )
+
+    if not estudiante:
+        abort(404)
+
+    e = estudiante[0]
+
+    if request.method == 'POST':
+
+        nombre = request.form.get(
+            'nombre', ''
+        ).strip()
+
+        identificacion = request.form.get(
+            'identificacion', ''
+        ).strip()
+
+        sid = request.form.get('seccion_id', type=int)
+
+        # FRAN: Validar los datos ingresados.
+
+        if not nombre or len(nombre) > 150:
+
             flash('Nombre inválido.')
-        elif filas('SELECT id FROM estudiantes WHERE seccion_id=? AND nombre=? COLLATE NOCASE AND id<>?',(e['seccion_id'],nombre,id_estudiante)):
+
+        elif not filas('SELECT id FROM secciones WHERE id=?', (sid,)):
+            flash('Selecciona una sección válida.')
+
+        elif len(identificacion) > 30:
+
+            flash('La identificación no puede superar 30 caracteres.')
+
+        elif filas(
+            '''SELECT id FROM estudiantes
+               WHERE seccion_id=?
+               AND nombre=? COLLATE NOCASE
+               AND id<>?''',
+            (sid, nombre, id_estudiante)
+        ):
+
             flash('Ya existe otro estudiante con ese nombre en la sección.')
+
+               # FRAN: Validar que la identificación no esté duplicada.
+
+        elif identificacion and filas(
+            '''SELECT id FROM estudiantes
+               WHERE identificacion=?
+               AND id<>?''',
+            (identificacion, id_estudiante)
+        ):
+
+            flash('La identificación pertenece a otro estudiante.')
+
         else:
+
+            # FRAN: Guardar los cambios en SQLite.
+
             with conectar() as db:
-                db.execute('UPDATE estudiantes SET nombre=? WHERE id=?',(nombre,id_estudiante))
-            flash('Nombre actualizado.')
-            return redirect(url_for('estudiantes',seccion=e['seccion_id']))
-    return pagina('''<div class="card"><h2>Editar estudiante</h2><form method="post"><label>Nombre</label><input name="nombre" maxlength="150" value="{{e.nombre}}" required><button>Guardar cambios</button></form>
-    <a href="{{url_for('estudiantes',seccion=e.seccion_id)}}">Cancelar</a></div>''',e=e)
+
+                db.execute(
+                    '''UPDATE estudiantes
+                       SET nombre=?,
+                           identificacion=?, seccion_id=?
+                       WHERE id=?''',
+                    (
+                        nombre,
+                        identificacion, sid,
+                        id_estudiante
+                    )
+                )
+
+            flash('Datos del estudiante actualizados correctamente.')
+
+            # FRAN: Regresar al nuevo panel principal.
+
+            return redirect(url_for('inicio'))
+
+    return pagina('''
+
+    <div class="card"
+         style="max-width:650px;margin:25px auto">
+
+        <div style="
+            background:#193b32;
+            color:#ffdb45;
+            padding:20px;
+            border-radius:8px;
+            text-align:center;
+            margin-bottom:20px">
+
+            <h2 style="color:#ffdb45;margin:0">
+                ✏️ Modificar estudiante
+            </h2>
+
+        </div>
+
+        <form method="post">
+
+            <label>Nombre del estudiante</label>
+
+            <input
+                name="nombre"
+                maxlength="150"
+                value="{{e.nombre}}"
+                style="max-width:none"
+                required>
+
+            <label>Número de identificación</label>
+
+            <input
+                type="text"
+                name="identificacion"
+                maxlength="30"
+                value="{{e.identificacion}}"
+                placeholder="Escribir número de cédula"
+                style="max-width:none">
+
+            <label>Sección</label>
+            <select name="seccion_id" required style="max-width:none">
+                {% for s in secciones %}
+                <option value="{{s.id}}" {% if s.id == e.seccion_id %}selected{% endif %}>{{s.nombre}}</option>
+                {% endfor %}
+            </select>
+            <p class="small">Los registros anteriores conservan su sección original.</p>
+
+            <br><br>
+
+            <button type="submit"
+                    style="background:#217346">
+
+                💾 Guardar cambios
+
+            </button>
+
+            <a class="btn"
+               href="{{url_for('inicio')}}"
+               style="background:#64748b">
+
+                Cancelar
+
+            </a>
+
+        </form>
+
+    </div>
+
+    ''',
+    e=e,
+    secciones=secciones_lista(),
+    seccion=filas(
+        'SELECT nombre FROM secciones WHERE id=?',
+        (e['seccion_id'],)
+    )[0]['nombre']
+    )
+
+
+# FRAN: FIN DE MODIFICACION DEL ESTUDIANTE.
 
 @app.post('/eliminar_estudiante/<int:id_estudiante>')
 def eliminar_estudiante(id_estudiante):

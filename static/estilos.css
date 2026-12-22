@@ -1,0 +1,249 @@
+/* ==========================================
+   FRAN: ESTILO DE REGISTRO ACADÉMICO
+   EDUCONTROL DOCENTE
+   ========================================== */
+
+:root {
+    --azul-marino: #193b32;
+    --azul-principal: #217346;
+    --azul-claro: #e8f3ec;
+    --fondo: #f3f6f4;
+    --texto: #26352e;
+    --borde: #ccd8d0;
+    --verde: #217346;
+}
+
+/* FRAN: Apariencia general. */
+
+body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-size: 14px;
+}
+
+header {
+    background: white;
+    color: var(--azul-marino);
+    padding: 16px 24px;
+    box-shadow: none;
+    border-bottom: 1px solid var(--borde);
+}
+
+header h1 {
+    font-size: 23px;
+}
+
+/* FRAN: Menú lateral. */
+
+nav {
+    background: #193b32;
+    padding: 20px 12px;
+    gap: 4px;
+    box-shadow: none;
+}
+
+nav a {
+    color: #e1eee6;
+    padding: 11px 13px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+nav a:hover,
+nav a.activo {
+    background: #32694f;
+    color: white;
+}
+
+/* FRAN: Área de trabajo amplia. */
+
+main {
+    max-width: none;
+    margin: 18px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    font-size: 24px;
+    margin: 12px 0 18px;
+}
+
+h3 {
+    font-size: 17px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 16px;
+    margin: 12px 0;
+    box-shadow: none;
+}
+
+.grid {
+    gap: 12px;
+}
+
+/* FRAN: Formularios compactos. */
+
+label {
+    font-size: 13px;
+    margin: 8px 0 5px;
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+select,
+textarea {
+    border: 1px solid #bfcfc4;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #217346;
+    box-shadow: 0 0 0 2px rgba(33,115,70,.15);
+}
+
+/* FRAN: Botones administrativos. */
+
+button, .btn {
+    background: #217346;
+    border-radius: 4px;
+    padding: 9px 15px;
+    font-size: 13px;
+}
+
+button:not(:disabled):hover,
+.btn:hover {
+    background: #195b37;
+    transform: none;
+}
+
+button.danger:not(:disabled):hover,
+button.btn-eliminar:not(:disabled):hover {
+    background: #b91c1c;
+}
+
+/* FRAN: Tablas estilo Excel. */
+
+main table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+main table th {
+    background: #217346;
+    color: white;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #397d55;
+}
+
+main table td {
+    border: 1px solid #ccd8d0;
+    padding: 6px 9px;
+    font-size: 13px;
+}
+
+main table tr:nth-child(even) td {
+    background: #f4f8f5;
+}
+
+main table tr:hover td {
+    background: #e5f2e8;
+}
+
+main table th a {
+    color: white;
+}
+
+/* FRAN: Cuadritos de asistencia. */
+
+.tabla-asistencia td:not(:first-child),
+.tabla-asistencia th:not(:first-child) {
+    text-align: center;
+}
+
+.opcion-asistencia {
+    margin: 3px;
+}
+
+/* FRAN: Celdas de calificaciones. */
+
+main .tabla-notas input[type="number"] {
+    width: 85px;
+    padding: 6px;
+    text-align: center;
+    border-radius: 2px;
+}
+
+.aporte-nota {
+    color: #217346;
+    font-weight: bold;
+}
+
+.score {
+    font-size: 30px;
+    color: #217346;
+}
+
+/* FRAN: Futuro encabezado institucional. */
+
+.encabezado-academico {
+    background: white;
+    border: 1px solid #ccd8d0;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.encabezado-academico h2 {
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.datos-institucion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+}
+
+/* FRAN: Futuras celdas de notas. */
+
+.celda-nota {
+    width: 75px;
+    text-align: center;
+}
+
+.nota-aprobada {
+    color: #217346;
+    font-weight: bold;
+}
+
+.nota-reprobada {
+    color: #b91c1c;
+    font-weight: bold;
+}
+
+/* FRAN: Pantallas pequeñas. */
+
+@media (max-width: 850px) {
+    main {
+        padding: 0 10px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .datos-institucion {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* FRAN: FIN DEL ESTILO ACADÉMICO */
